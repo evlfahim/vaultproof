@@ -39,3 +39,21 @@ describe('scanVault', () => {
     expect(missing.resolvedPath).toBeNull();
   });
 });
+
+describe('scanVault timestamps and review metadata', () => {
+  const result = scanVault(fixture);
+
+  it('parses created/reviewed dates and exposes mtime', () => {
+    const welcome = result.notes.find(n => n.path === 'Welcome.md')!;
+    expect(welcome.created?.toISOString().slice(0, 10)).toBe('2026-01-05');
+    expect(welcome.reviewed?.toISOString().slice(0, 10)).toBe('2026-11-20');
+    expect(welcome.mtime).toBeInstanceOf(Date);
+    expect(welcome.sizeBytes).toBeGreaterThan(0);
+  });
+
+  it('leaves reviewed null when missing', () => {
+    const daily = result.notes.find(n => n.path === 'Daily/2026-12-01.md')!;
+    expect(daily.reviewed).toBeNull();
+    expect(daily.frontmatter.tags).toEqual([]);
+  });
+});

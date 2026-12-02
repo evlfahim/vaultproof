@@ -6,17 +6,30 @@ export interface NoteLink {
   resolvedPath: string | null;
 }
 
+export interface NoteFrontmatter {
+  title?: string;
+  created?: string;
+  reviewed?: string;
+  tags: string[];
+  [key: string]: unknown;
+}
+
 export interface Note {
   path: string; // vault-relative, posix separators
-  frontmatter: Record<string, unknown>;
+  frontmatter: NoteFrontmatter;
   links: NoteLink[];
   body: string;
+  created: Date | null;
+  reviewed: Date | null;
+  mtime: Date;
+  sizeBytes: number;
 }
 
 export interface VaultScanResult {
   root: string;
   noteCount: number;
   notes: Note[];
+  scannedAt: Date;
 }
 
 import fs from 'node:fs';
@@ -55,12 +68,18 @@ function parseFrontmatter(raw: string): { data: Record<string, unknown>; body: s
   return { data, body: raw.slice(m[0].length) };
 }
 
+function parseDate(v: unknown): Date | null {
+  if (typeof v !== 'string' || !v.trim()) return null;
+  const d = new Date(v.trim());
+  return isNaN(d.getTime()) ? null : d;
+}
+
 const LINK_RE = /\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]/g;
 
 export function scanVault(root: string): VaultScanResult {
   const absRoot = path.resolve(root);
   const files: string[] = [];
-  if (!fs.existsSync(absRoot)) return { root: absRoot, noteCount: 0, notes: [] };
+  if (!fs.existsSync(absRoot)) return { root: absRoot, noteCount: 0, notes: [], scannedAt: new Date() };
   walk(absRoot, absRoot, files);
   files.sort();
 
@@ -73,7 +92,9 @@ export function scanVault(root: string): VaultScanResult {
   }
 
   const notes: Note[] = files.map(rel => {
-    const raw = fs.readFileSync(path.join(absRoot, rel), 'utf8');
+    const full = path.join(absRoot, rel);
+    const stat = fs.statSync(full);
+    const raw = fs.readFileSync(full, 'utf8');
     const { data, body } = parseFrontmatter(raw);
     const lines = body.split(/\r?\n/);
     const links: NoteLink[] = [];
@@ -84,10 +105,21 @@ export function scanVault(root: string): VaultScanResult {
         links.push({ target, line: i + 1, resolvedPath: resolved });
       }
     });
-    return { path: rel, frontmatter: data, links, body };
+    const tags = Array.isArray(data.tags) ? (data.tags as string[]) : typeof data.tags === 'string' ? [data.tags] : [];
+    const fm: NoteFrontmatter = { ...data, tags };
+    return {
+      path: rel,
+      frontmatter: fm,
+      links,
+      body,
+      created: parseDate(data.created),
+      reviewed: parseDate(data.reviewed),
+      mtime: stat.mtime,
+      sizeBytes: stat.size,
+    };
   });
 
-  return { root: absRoot, noteCount: notes.length, notes };
+  return { root: absRoot, noteCount: notes.length, notes, scannedAt: new Date() };
 }
 
 function resolveLink(target: string, fromPath: string, byPath: Map<string, string>, byBasename: Map<string, string>): string | null {
