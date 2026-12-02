@@ -1,0 +1,81 @@
+import type { VaultScanResult, Note } from './index.js';
+import { analyzeVault, type Issue, type AnalyzerOptions } from './analyzers.js';
+
+export type QueueItemKind = Issue['kind'];
+
+export interface QueueItem {
+  id: string;
+  kind: QueueItemKind;
+  path: string;
+  line?: number;
+  context?: string;
+  reason: string;
+  suggestedAction: string;
+  proof: {
+    file: string;
+    line?: number;
+    context?: string;
+    reason: string;
+    suggestedAction: string;
+  };
+}
+
+export interface QueueOptions extends AnalyzerOptions {
+  limit?: number;
+}
+
+function contextFor(note: Note | undefined, line: number | undefined): string | undefined {
+  if (!note || line === undefined) return undefined;
+  const lines = note.body.split(/\r?\n/);
+  const raw = lines[line - 1];
+  if (raw === undefined) return undefined;
+  const trimmed = raw.trim();
+  return trimmed.length > 200 ? trimmed.slice(0, 197) + '...' : trimmed;
+}
+
+function hashId(parts: (string | number | undefined)[]): string {
+  const s = parts.filter(p => p !== undefined).join('|');
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return `q-${h.toString(36)}`;
+}
+
+const KIND_ORDER: Record<QueueItemKind, number> = {
+  'broken-link': 0,
+  'unreviewed-note': 1,
+  'stale-note': 2,
+  'orphan-note': 3,
+};
+
+export function buildQueue(scan: VaultScanResult, opts: QueueOptions = {}): QueueItem[] {
+  const issues = analyzeVault(scan, opts);
+  const byPath = new Map(scan.notes.map(n => [n.path, n]));
+  const items: QueueItem[] = issues.map(issue => {
+    const note = byPath.get(issue.path);
+    const context = issue.context ?? contextFor(note, issue.line);
+    const id = hashId([issue.kind, issue.path, issue.line, issue.context]);
+    return {
+      id,
+      kind: issue.kind,
+      path: issue.path,
+      line: issue.line,
+      context,
+      reason: issue.reason,
+      suggestedAction: issue.suggestedAction,
+      proof: {
+        file: issue.path,
+        line: issue.line,
+        context,
+        reason: issue.reason,
+        suggestedAction: issue.suggestedAction,
+      },
+    };
+  });
+  items.sort((a, b) =>
+    KIND_ORDER[a.kind] - KIND_ORDER[b.kind] ||
+    a.path.localeCompare(b.path) ||
+    (a.line ?? 0) - (b.line ?? 0)
+  );
+  const limited = opts.limit !== undefined ? items.slice(0, opts.limit) : items;
+  return limited;
+}

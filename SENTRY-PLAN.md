@@ -30,7 +30,7 @@ Obsidian plugin: keep core in src/core with no Obsidian imports; plugin adapter 
 - [x] 2. Add vault fixture vault and failing tests for scanning notes and links
 - [x] 3. Implement scanner: files, frontmatter, wikilinks, timestamps and review metadata
 - [x] 4. Implement analyzers for broken links, stale notes, unreviewed notes and orphans
-- [ ] 5. Build queue builder that emits items with proof (path, line/context, reason, suggested action)
+- [x] 5. Build queue builder that emits items with proof (path, line/context, reason, suggested action)
 - [ ] 6. Add CLI commands: scan, queue, dry-run, apply, undo
 - [ ] 7. Implement safe apply with backup/undo and dry-run output
 - [ ] 8. Add local web dashboard showing queue, proof and one-click actions
