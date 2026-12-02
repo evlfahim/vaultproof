@@ -37,4 +37,4 @@ Obsidian plugin: keep core in src/core with no Obsidian imports; plugin adapter 
 - [x] 9. Add settings for thresholds, excluded folders and action preferences
 - [x] 10. Add Obsidian plugin skeleton that imports core and exposes queue command/sidebar
 - [x] 11. Add end-to-end tests over fixture vault and verify CLI/web/plugin boundaries
-- [ ] 12. Write README with how to run locally, how to test, and how to package/install the Obsidian plugin
+- [x] 12. Write README with how to run locally, how to test, and how to package/install the Obsidian plugin
