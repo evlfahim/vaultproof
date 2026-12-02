@@ -76,12 +76,18 @@ function parseDate(v: unknown): Date | null {
 
 const LINK_RE = /\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]/g;
 
-export function scanVault(root: string): VaultScanResult {
+export interface ScanOptions {
+  excludeFolders?: string[];
+}
+
+export function scanVault(root: string, opts: ScanOptions = {}): VaultScanResult {
   const absRoot = path.resolve(root);
-  const files: string[] = [];
+  const walked: string[] = [];
   if (!fs.existsSync(absRoot)) return { root: absRoot, noteCount: 0, notes: [], scannedAt: new Date() };
-  walk(absRoot, absRoot, files);
-  files.sort();
+  walk(absRoot, absRoot, walked);
+  const excludes = (opts.excludeFolders ?? []).map(f => f.replace(/^\/+|\/+$/g, '')).filter(Boolean);
+  const filtered = excludes.length === 0 ? walked : walked.filter(f => !excludes.some(ex => f === ex || f.startsWith(ex + '/')));
+  const files = filtered.sort();
 
   const byPath = new Map<string, string>();
   const byBasename = new Map<string, string>();
@@ -135,3 +141,4 @@ function resolveLink(target: string, fromPath: string, byPath: Map<string, strin
 export * from './analyzers.js';
 export * from './queue.js';
 export * from './apply.js';
+export * from './settings.js';

@@ -45,13 +45,14 @@ function autoAction(item: QueueItem): { action: string; detail: string } | null 
   return null; // broken-link and orphan-note need human decision
 }
 
-export function planApply(scan: VaultScanResult, queue: QueueItem[], now: Date = new Date()): { changes: ApplyChange[]; skipped: ApplyChange[] } {
+export function planApply(scan: VaultScanResult, queue: QueueItem[], now: Date = new Date(), opts: { stampReviewed?: boolean } = {}): { changes: ApplyChange[]; skipped: ApplyChange[] } {
+  const stampReviewed = opts.stampReviewed ?? true;
   const changes: ApplyChange[] = [];
   const skipped: ApplyChange[] = [];
   const byPath = new Map(scan.notes.map(n => [n.path, n]));
   for (const item of queue) {
     const note = byPath.get(item.path);
-    const auto = autoAction(item);
+    const auto = stampReviewed ? autoAction(item) : null;
     if (!note || !auto) {
       skipped.push({ id: item.id, kind: item.kind, path: item.path, action: auto?.action ?? 'manual', detail: auto?.detail ?? item.suggestedAction });
       continue;
@@ -61,10 +62,10 @@ export function planApply(scan: VaultScanResult, queue: QueueItem[], now: Date =
   return { changes, skipped };
 }
 
-export function applyQueue(scan: VaultScanResult, queue: QueueItem[], opts: { now?: Date; dryRun?: boolean } = {}): ApplyResult {
+export function applyQueue(scan: VaultScanResult, queue: QueueItem[], opts: { now?: Date; dryRun?: boolean; stampReviewed?: boolean } = {}): ApplyResult {
   const now = opts.now ?? new Date();
   const dateStr = todayStr(now);
-  const { changes, skipped } = planApply(scan, queue, now);
+  const { changes, skipped } = planApply(scan, queue, now, { stampReviewed: opts.stampReviewed });
   if (opts.dryRun) return { applied: changes, skipped, backupDir: null };
 
   const backupDir = path.join(scan.root, BACKUP_DIR, now.toISOString().replace(/[:.]/g, '-'));

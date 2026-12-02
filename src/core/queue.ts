@@ -22,6 +22,7 @@ export interface QueueItem {
 
 export interface QueueOptions extends AnalyzerOptions {
   limit?: number;
+  skipOrphans?: boolean;
 }
 
 function contextFor(note: Note | undefined, line: number | undefined): string | undefined {
@@ -48,7 +49,7 @@ const KIND_ORDER: Record<QueueItemKind, number> = {
 };
 
 export function buildQueue(scan: VaultScanResult, opts: QueueOptions = {}): QueueItem[] {
-  const issues = analyzeVault(scan, opts);
+  const issues = analyzeVault(scan, opts).filter(i => !(opts.skipOrphans && i.kind === 'orphan-note'));
   const byPath = new Map(scan.notes.map(n => [n.path, n]));
   const items: QueueItem[] = issues.map(issue => {
     const note = byPath.get(issue.path);

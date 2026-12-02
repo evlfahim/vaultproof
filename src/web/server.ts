@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scanVault, buildQueue, applyQueue, undoLastApply, CORE_VERSION } from '../core/index.js';
+import { scanVault, buildQueue, applyQueue, undoLastApply, loadSettings, CORE_VERSION } from '../core/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const _client = path.resolve(__dirname, 'client');
@@ -33,33 +33,37 @@ function serveStatic(res: http.ServerResponse, filePath: string): void {
 
 export function createServer(vaultRoot: string): http.Server {
   const root = path.resolve(vaultRoot);
+  const settings = loadSettings(root);
   return http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const p = url.pathname;
     try {
       if (p === '/api/scan') {
-        const scan = scanVault(root);
+        const scan = scanVault(root, { excludeFolders: settings.excludeFolders });
         return sendJson(res, 200, { root: scan.root, noteCount: scan.noteCount, scannedAt: scan.scannedAt, notes: scan.notes.map(n => ({ path: n.path, links: n.links.length, reviewed: n.reviewed, mtime: n.mtime })) });
       }
       if (p === '/api/queue') {
-        const scan = scanVault(root);
+        const scan = scanVault(root, { excludeFolders: settings.excludeFolders });
         const staleDays = url.searchParams.get('staleDays') ? Number(url.searchParams.get('staleDays')) : undefined;
         const limit = url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : undefined;
-        const queue = buildQueue(scan, { staleDays, limit });
+        const queue = buildQueue(scan, { staleDays: staleDays ?? settings.staleDays, limit, skipOrphans: settings.actions.skipOrphans });
         return sendJson(res, 200, { queue, noteCount: scan.noteCount, scannedAt: scan.scannedAt });
       }
       if (p === '/api/dry-run') {
-        const scan = scanVault(root);
-        const queue = buildQueue(scan);
-        return sendJson(res, 200, applyQueue(scan, queue, { dryRun: true }));
+        const scan = scanVault(root, { excludeFolders: settings.excludeFolders });
+        const queue = buildQueue(scan, { staleDays: settings.staleDays, skipOrphans: settings.actions.skipOrphans });
+        return sendJson(res, 200, applyQueue(scan, queue, { dryRun: true, stampReviewed: settings.actions.stampReviewed }));
       }
       if (p === '/api/apply' && req.method === 'POST') {
-        const scan = scanVault(root);
-        const queue = buildQueue(scan);
-        return sendJson(res, 200, applyQueue(scan, queue));
+        const scan = scanVault(root, { excludeFolders: settings.excludeFolders });
+        const queue = buildQueue(scan, { staleDays: settings.staleDays, skipOrphans: settings.actions.skipOrphans });
+        return sendJson(res, 200, applyQueue(scan, queue, { stampReviewed: settings.actions.stampReviewed }));
       }
       if (p === '/api/undo' && req.method === 'POST') {
         return sendJson(res, 200, undoLastApply(root));
+      }
+      if (p === '/api/settings') {
+        return sendJson(res, 200, settings);
       }
       if (p === '/api/version') {
         return sendJson(res, 200, { version: CORE_VERSION, root });
