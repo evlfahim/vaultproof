@@ -79,13 +79,33 @@ export function createServer(vaultRoot: string): http.Server {
   });
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
-  const vault = process.argv[2] ?? process.env.VAULT_ROOT ?? process.cwd();
-  const port = Number(process.env.PORT ?? 4173);
+export function startServer(
+  vault: string,
+  port: number,
+  opts: { exit?: (code: number) => void; log?: (msg: string) => void } = {},
+): http.Server {
+  const exit = opts.exit ?? ((code: number) => process.exit(code));
+  const log = opts.log ?? ((msg: string) => console.error(msg));
   const server = createServer(vault);
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      log(`error: port ${port} is already in use — is another VaultProof server running?`);
+      log(`Try a different port: PORT=<port> npm run serve:web`);
+    } else {
+      log(`error: ${err.message}`);
+    }
+    exit(1);
+  });
   server.listen(port, () => {
     console.log(`VaultProof dashboard — vault: ${path.resolve(vault)}`);
     console.log(`Serving at http://localhost:${port}/`);
   });
+  return server;
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const vault = process.argv[2] ?? process.env.VAULT_ROOT ?? process.cwd();
+  const port = Number(process.env.PORT ?? 4173);
+  startServer(vault, port);
 }

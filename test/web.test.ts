@@ -61,3 +61,20 @@ describe('settings reload', () => {
     fs.rmSync(file, { force: true });
   });
 });
+
+describe('startServer EADDRINUSE', () => {
+  it('exits 1 with a clean message when the port is taken', async () => {
+    const { startServer } = await import('../src/web/server.js');
+    const blocker = createServer(tmp);
+    await new Promise<void>(r => blocker.listen(0, r));
+    const port = (blocker.address() as AddressInfo).port;
+    const messages: string[] = [];
+    let exitCode: number | null = null;
+    const s = startServer(tmp, port, { exit: c => { exitCode = c; }, log: m => messages.push(m) });
+    await new Promise(r => setTimeout(r, 200));
+    expect(exitCode).toBe(1);
+    expect(messages.join('\n')).toContain('already in use');
+    await new Promise(r => blocker.close(r));
+    try { s.close(); } catch {}
+  });
+});
