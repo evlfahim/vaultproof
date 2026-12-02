@@ -134,3 +134,4 @@ function resolveLink(target: string, fromPath: string, byPath: Map<string, strin
 
 export * from './analyzers.js';
 export * from './queue.js';
+export * from './apply.js';
