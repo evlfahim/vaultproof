@@ -50,3 +50,14 @@ describe('web server', () => {
     expect(ub.restored.length).toBeGreaterThan(0);
   });
 });
+
+describe('settings reload', () => {
+  it('picks up .vaultproof.json edits per request', async () => {
+    const file = path.join(tmp, '.vaultproof.json');
+    fs.writeFileSync(file, JSON.stringify({ staleDays: 7, excludeFolders: [], actions: { stampReviewed: true, skipOrphans: false } }));
+    const res = await fetch(`${base}/api/settings`);
+    const body = await res.json();
+    expect(body.staleDays).toBe(7);
+    fs.rmSync(file, { force: true });
+  });
+});

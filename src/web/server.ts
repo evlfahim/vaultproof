@@ -33,10 +33,10 @@ function serveStatic(res: http.ServerResponse, filePath: string): void {
 
 export function createServer(vaultRoot: string): http.Server {
   const root = path.resolve(vaultRoot);
-  const settings = loadSettings(root);
   return http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const p = url.pathname;
+    const settings = loadSettings(root);
     try {
       if (p === '/api/scan') {
         const scan = scanVault(root, { excludeFolders: settings.excludeFolders });
