@@ -1,0 +1,26 @@
+{
+  "name": "vaultproof",
+  "version": "0.1.0",
+  "description": "Local-first vault tidy-up tool: graph noise, stale links and unreviewed notes into a one-click queue with proof",
+  "type": "module",
+  "main": "dist/core/index.js",
+  "types": "dist/core/index.d.ts",
+  "bin": {
+    "vaultproof": "dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "dev:web": "vite",
+    "build:web": "vite build"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

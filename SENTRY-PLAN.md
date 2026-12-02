@@ -26,7 +26,7 @@ TypeScript/Node core library, Vitest tests, local web UI (Vite/vanilla TS), opti
 Obsidian plugin: keep core in src/core with no Obsidian imports; plugin adapter reads vault via Obsidian API, renders queue in a sidebar/modal, and calls the same queue/action engine
 
 ## Steps
-- [ ] 1. Initialize npm TypeScript project with Vitest and a src/core + src/cli + src/web layout
+- [x] 1. Initialize npm TypeScript project with Vitest and a src/core + src/cli + src/web layout
 - [ ] 2. Add vault fixture vault and failing tests for scanning notes and links
 - [ ] 3. Implement scanner: files, frontmatter, wikilinks, timestamps and review metadata
 - [ ] 4. Implement analyzers for broken links, stale notes, unreviewed notes and orphans
