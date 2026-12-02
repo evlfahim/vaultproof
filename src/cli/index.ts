@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
 import { CORE_VERSION, scanVault, buildQueue, applyQueue, undoLastApply, loadSettings } from '../core/index.js';
 
 function usage(): never {
@@ -32,6 +33,18 @@ function parseArgs(argv: string[]): { cmd: string; root: string; opts: { staleDa
 }
 
 const { cmd, root, opts } = parseArgs(process.argv.slice(2));
+
+function fail(msg: string): never {
+  console.error(`error: ${msg}`);
+  process.exit(1);
+}
+let rootStat: fs.Stats;
+try {
+  rootStat = fs.statSync(root);
+} catch {
+  fail(`vault path not found: ${root}`);
+}
+if (!rootStat!.isDirectory()) fail(`vault path is not a directory: ${root}`);
 const settings = loadSettings(root);
 const staleDays = opts.staleDays ?? settings.staleDays;
 const scan = scanVault(root, { excludeFolders: settings.excludeFolders });

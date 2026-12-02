@@ -55,3 +55,20 @@ describe('CLI', () => {
     expect(Array.isArray(parsed)).toBe(true);
   });
 });
+
+describe('CLI vault path validation', () => {
+  it('exits non-zero with clear error for missing vault path', () => {
+    let code = 0; let err = '';
+    try { execFileSync('node', [CLI, 'scan', '/nonexistent-vault-xyz'], { encoding: 'utf8', stdio: ['ignore','pipe','pipe'] }); }
+    catch (e: any) { code = e.status; err = e.stderr; }
+    expect(code).toBe(1);
+    expect(err).toContain('vault path not found');
+  });
+  it('exits non-zero for a file path', () => {
+    let code = 0; let err = '';
+    try { execFileSync('node', [CLI, 'queue', FIXTURE + '/Welcome.md'], { encoding: 'utf8', stdio: ['ignore','pipe','pipe'] }); }
+    catch (e: any) { code = e.status; err = e.stderr; }
+    expect(code).toBe(1);
+    expect(err).toContain('not a directory');
+  });
+});

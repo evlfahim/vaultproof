@@ -38,7 +38,7 @@ Obsidian plugin: keep core in src/core with no Obsidian imports; plugin adapter 
 - [x] 10. Add Obsidian plugin skeleton that imports core and exposes queue command/sidebar
 - [x] 11. Add end-to-end tests over fixture vault and verify CLI/web/plugin boundaries
 - [x] 12. Write README with how to run locally, how to test, and how to package/install the Obsidian plugin
-- [ ] 13. Make 'scan'/'queue'/etc. exit non-zero with a clear error when the vault path is missing or not a directory
+- [x] 13. Make 'scan'/'queue'/etc. exit non-zero with a clear error when the vault path is missing or not a directory
 - [ ] 14. Reload .vaultproof.json per request (or watch it) so settings edits are picked up by the web server
 - [ ] 15. Deduplicate stale/unreviewed items for the same note into one queue entry with combined reasons
 - [ ] 16. Handle EADDRINUSE with a clean error message and exit code instead of an unhandled error event
