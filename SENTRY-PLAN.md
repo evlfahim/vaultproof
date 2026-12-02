@@ -27,7 +27,7 @@ Obsidian plugin: keep core in src/core with no Obsidian imports; plugin adapter 
 
 ## Steps
 - [x] 1. Initialize npm TypeScript project with Vitest and a src/core + src/cli + src/web layout
-- [ ] 2. Add vault fixture vault and failing tests for scanning notes and links
+- [x] 2. Add vault fixture vault and failing tests for scanning notes and links
 - [ ] 3. Implement scanner: files, frontmatter, wikilinks, timestamps and review metadata
 - [ ] 4. Implement analyzers for broken links, stale notes, unreviewed notes and orphans
 - [ ] 5. Build queue builder that emits items with proof (path, line/context, reason, suggested action)
