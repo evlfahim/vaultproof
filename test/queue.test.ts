@@ -28,7 +28,7 @@ describe('buildQueue', () => {
     const b = buildQueue(scan, { now, staleDays: 90 });
     expect(a.map(i => i.id)).toEqual(b.map(i => i.id));
     const order = a.map(i => i.kind);
-    const rank = { 'broken-link': 0, 'unreviewed-note': 1, 'stale-note': 2, 'orphan-note': 3 } as const;
+    const rank = { 'broken-link': 0, 'unreviewed-note': 1, 'stale-note': 1, 'orphan-note': 3 } as const;
     for (let i = 1; i < order.length; i++) expect(rank[order[i]]).toBeGreaterThanOrEqual(rank[order[i - 1]]);
   });
 
@@ -40,5 +40,15 @@ describe('buildQueue', () => {
   it('produces unique ids', () => {
     const queue = buildQueue(scan, { now, staleDays: 90 });
     expect(new Set(queue.map(i => i.id)).size).toBe(queue.length);
+  });
+});
+
+describe('stale/unreviewed dedup', () => {
+  it('merges stale and unreviewed issues for the same note into one item', () => {
+    const queue = buildQueue(scan, { now, staleDays: 90 });
+    const beta = queue.filter(i => i.path === 'Projects/Beta.md');
+    expect(beta).toHaveLength(1);
+    expect(beta[0].reason).toMatch(/Not reviewed/);
+    expect(beta[0].reason).toMatch(/No reviewed date/);
   });
 });

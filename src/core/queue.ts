@@ -44,12 +44,35 @@ function hashId(parts: (string | number | undefined)[]): string {
 const KIND_ORDER: Record<QueueItemKind, number> = {
   'broken-link': 0,
   'unreviewed-note': 1,
-  'stale-note': 2,
+  'stale-note': 1,
   'orphan-note': 3,
 };
 
 export function buildQueue(scan: VaultScanResult, opts: QueueOptions = {}): QueueItem[] {
-  const issues = analyzeVault(scan, opts).filter(i => !(opts.skipOrphans && i.kind === 'orphan-note'));
+  const rawIssues = analyzeVault(scan, opts).filter(i => !(opts.skipOrphans && i.kind === 'orphan-note'));
+  // Merge stale-note + unreviewed-note for the same note into one entry
+  const merged = new Map<string, Issue[]>();
+  const rest: Issue[] = [];
+  for (const issue of rawIssues) {
+    if (issue.kind === 'stale-note' || issue.kind === 'unreviewed-note') {
+      const key = issue.path;
+      const arr = merged.get(key);
+      if (arr) arr.push(issue); else merged.set(key, [issue]);
+    } else rest.push(issue);
+  }
+  const issues: Issue[] = [...rest];
+  for (const [path, group] of merged) {
+    if (group.length === 1) { issues.push(group[0]); continue; }
+    const stale = group.find(g => g.kind === 'stale-note');
+    const unreviewed = group.find(g => g.kind === 'unreviewed-note');
+    const reasons = group.map(g => g.reason);
+    issues.push({
+      kind: 'stale-note',
+      path,
+      reason: reasons.join('; '),
+      suggestedAction: stale?.suggestedAction ?? unreviewed?.suggestedAction ?? 'Review the note',
+    });
+  }
   const byPath = new Map(scan.notes.map(n => [n.path, n]));
   const items: QueueItem[] = issues.map(issue => {
     const note = byPath.get(issue.path);
