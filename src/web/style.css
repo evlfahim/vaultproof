@@ -1,0 +1,30 @@
+:root { color-scheme: light dark; --bg:#0f1115; --panel:#171a21; --border:#262b36; --text:#e6e9ef; --muted:#8b93a3; --accent:#5b8cff; --warn:#ffb454; --bad:#ff6b6b; --ok:#4ade80; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+header { display:flex; align-items:center; gap:1rem; padding:1rem 1.5rem; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+h1 { font-size:1.25rem; margin:0; }
+.meta { color: var(--muted); font-size:.8rem; display:flex; gap:.75rem; }
+.actions { margin-left:auto; display:flex; gap:.5rem; }
+button { background: var(--panel); color: var(--text); border:1px solid var(--border); padding:.45rem .9rem; border-radius:.5rem; cursor:pointer; font-size:.85rem; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color:#0b0e14; font-weight:600; }
+main { padding:1.5rem; max-width:1100px; margin:0 auto; }
+.summary { display:flex; gap:1rem; margin-bottom:1rem; flex-wrap:wrap; }
+.stat { background:var(--panel); border:1px solid var(--border); border-radius:.6rem; padding:.75rem 1rem; min-width:120px; }
+.stat .n { font-size:1.5rem; font-weight:700; }
+.stat .l { color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; }
+.item { background:var(--panel); border:1px solid var(--border); border-radius:.6rem; padding:.9rem 1rem; margin-bottom:.6rem; }
+.item-head { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+.badge { font-size:.7rem; padding:.15rem .5rem; border-radius:1rem; text-transform:uppercase; letter-spacing:.04em; }
+.badge.broken-link { background:#3a1f1f; color:var(--bad); border:1px solid #5a2a2a; }
+.badge.unreviewed-note { background:#3a2f1a; color:var(--warn); border:1px solid #5a4a2a; }
+.badge.stale-note { background:#2a2a3a; color:#a5b4ff; border:1px solid #3a3a5a; }
+.badge.orphan-note { background:#1f2a2a; color:#6ee7d8; border:1px solid #2a4a4a; }
+.path { font-family: ui-monospace, monospace; font-size:.9rem; }
+.reason { color: var(--muted); font-size:.85rem; margin:.4rem 0; }
+.proof { font-size:.78rem; color:var(--muted); border-top:1px dashed var(--border); padding-top:.5rem; margin-top:.5rem; }
+.proof code { color: var(--text); background:#0b0d12; padding:.1rem .3rem; border-radius:.3rem; }
+.log { margin-top:1rem; font-size:.85rem; color:var(--muted); }
+.log .ok { color: var(--ok); }
+.log .err { color: var(--bad); }
+.empty { color:var(--muted); text-align:center; padding:2rem; }

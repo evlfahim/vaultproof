@@ -4,9 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VaultProof</title>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <header>
+      <h1>VaultProof</h1>
+      <div class="meta"><span id="version"></span><span id="vault"></span></div>
+      <div class="actions">
+        <button id="btn-refresh">Refresh</button>
+        <button id="btn-dry-run">Dry run</button>
+        <button id="btn-apply" class="primary">Apply</button>
+        <button id="btn-undo">Undo</button>
+      </div>
+    </header>
+    <main>
+      <section id="summary" class="summary"></section>
+      <section id="queue" class="queue"></section>
+      <section id="log" class="log"></section>
+    </main>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "dev:web": "vite",
-    "build:web": "vite build"
+    "build:web": "vite build",
+    "serve:web": "node dist/web/server.js"
   },
   "license": "MIT",
   "devDependencies": {

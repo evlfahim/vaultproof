@@ -33,7 +33,7 @@ Obsidian plugin: keep core in src/core with no Obsidian imports; plugin adapter 
 - [x] 5. Build queue builder that emits items with proof (path, line/context, reason, suggested action)
 - [x] 6. Add CLI commands: scan, queue, dry-run, apply, undo
 - [x] 7. Implement safe apply with backup/undo and dry-run output
-- [ ] 8. Add local web dashboard showing queue, proof and one-click actions
+- [x] 8. Add local web dashboard showing queue, proof and one-click actions
 - [ ] 9. Add settings for thresholds, excluded folders and action preferences
 - [ ] 10. Add Obsidian plugin skeleton that imports core and exposes queue command/sidebar
 - [ ] 11. Add end-to-end tests over fixture vault and verify CLI/web/plugin boundaries
