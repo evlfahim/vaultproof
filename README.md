@@ -1,8 +1,23 @@
 # VaultProof
 
-Local-first vault tidy-up tool. It scans a folder of Markdown notes (Obsidian-style vault), finds graph noise, stale links and unreviewed notes, and turns them into a one-click tidy queue where every item carries proof (file, line/context, reason, suggested action) and a safe action.
+**A local-first vault tidy-up tool that turns graph noise, stale links and unreviewed notes into a one-click queue where every item carries proof and a safe action.**
 
-No network, no paid services. Deterministic output. Core logic is separated from the UI so it can be wrapped as an Obsidian plugin.
+![VaultProof dashboard — desktop](docs/screenshots/desktop.png)
+
+![VaultProof dashboard — mobile](docs/screenshots/mobile.png)
+
+No network, no paid services, no telemetry. Deterministic output. Core logic is separated from the UI so it can be wrapped as an Obsidian plugin.
+
+## Why VaultProof?
+
+| Alternative | What it does | What it misses |
+| --- | --- | --- |
+| Obsidian graph view | Shows connections | Doesn't end in tidy actions |
+| Broken-link checkers | Report problems | No review/staleness context |
+| Manual note review | Human eyeballs | No evidence, no queue, no proof of what changed |
+| AI summaries | Opaque suggestions | No file-level proof, no local control |
+
+VaultProof ends in **actions**: every queue item carries proof (file, line/context, reason, suggested action) and a safe one-click apply with dry-run, backup and undo.
 
 ## Features
 
@@ -13,57 +28,41 @@ No network, no paid services. Deterministic output. Core logic is separated from
 - CLI plus local web dashboard for triage and batch actions
 - Core logic (`src/core`) has no Obsidian imports — plugin-ready
 
-## Requirements
-
-- Node.js 20+
-- npm
-
 ## Install
+
+Requires Node.js 20+ and npm.
 
 ```bash
 npm install
 npm run build
 ```
 
-## Run locally
+## Run
 
 ### CLI
 
 ```bash
-# scan a vault and print a summary
-node dist/cli/index.js scan /path/to/vault
-
-# print the tidy queue with proof
-node dist/cli/index.js queue /path/to/vault
-
-# dry-run: show what apply would change (no writes)
-node dist/cli/index.js dry-run /path/to/vault
-
-# apply safe changes (writes backup to .vaultproof-backup/<timestamp>/)
-node dist/cli/index.js apply /path/to/vault
-
-# undo the last apply
-node dist/cli/index.js undo /path/to/vault
-
-# show effective settings (.vaultproof.json)
-node dist/cli/index.js settings /path/to/vault
+node dist/cli/index.js scan /path/to/vault      # scan summary
+node dist/cli/index.js queue /path/to/vault     # tidy queue with proof
+node dist/cli/index.js dry-run /path/to/vault   # show what apply would change
+node dist/cli/index.js apply /path/to/vault     # apply changes (backup to .vaultproof-backup/)
+node dist/cli/index.js undo /path/to/vault      # undo the last apply
+node dist/cli/index.js settings /path/to/vault  # show effective settings
 ```
 
 Options: `--json`, `--stale-days N`, `--limit N`.
 
-If installed globally (`npm link` or `npm install -g .`), the `vaultproof` binary is available instead of `node dist/cli/index.js`.
+With a global install (`npm link` or `npm install -g .`), the `vaultproof` binary is available instead of `node dist/cli/index.js`.
 
 ### Web dashboard
 
 ```bash
-npm run build:web   # build the client into dist/web/client
+npm run build:web
 npm run serve:web -- /path/to/vault
 # or: PORT=4173 VAULT_ROOT=/path/to/vault node dist/web/server.js
 ```
 
-Then open http://localhost:4173/ (default port 4173, override with `PORT`).
-
-The dashboard shows the queue with proof blocks, summary stats, and one-click Refresh / Dry-run / Apply / Undo actions.
+Open http://localhost:4173/ (default port 4173, override with `PORT`). The dashboard shows the queue with proof blocks, summary stats, and one-click Refresh / Dry-run / Apply / Undo actions. Settings in `.vaultproof.json` are reloaded on every request.
 
 ### Settings
 
@@ -93,7 +92,7 @@ npm run typecheck:plugin
 npm run build:plugin
 ```
 
-Tests use a fixture vault under `test/fixtures/vault` and create temporary files/databases in the OS temp folder.
+Tests use a fixture vault under `test/fixtures/vault` and create temporary files in the OS temp folder.
 
 ## Project layout
 
@@ -107,7 +106,7 @@ test/        vitest tests + fixture vault
 
 ## Obsidian plugin
 
-The plugin lives in `plugin/` and bundles `src/core` with esbuild. It exposes a "Show tidy queue" command and ribbon icon that opens a right-sidebar view rendering the queue with proof blocks and Refresh / Dry-run / Apply / Undo buttons.
+The plugin lives in `plugin/` and bundles `src/core` with esbuild. It exposes a **Show tidy queue** command and ribbon icon that opens a right-sidebar view rendering the queue with proof blocks and Refresh / Dry-run / Apply / Undo buttons.
 
 ### Build
 
