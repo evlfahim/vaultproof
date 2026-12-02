@@ -131,3 +131,5 @@ function resolveLink(target: string, fromPath: string, byPath: Map<string, strin
   const base = path.posix.basename(withExt, '.md');
   return byBasename.get(base) ?? null;
 }
+
+export * from './analyzers.js';
