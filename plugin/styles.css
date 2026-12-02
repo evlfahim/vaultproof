@@ -1,0 +1,8 @@
+.vaultproof-bar { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+.vaultproof-bar button { cursor: pointer; }
+.vaultproof-item { border: 1px solid var(--background-modifier-border, #444); border-radius: 6px; padding: 8px; margin: 8px 0; }
+.vaultproof-kind { font-size: 0.75em; text-transform: uppercase; opacity: 0.7; }
+.vaultproof-path { font-weight: 600; margin: 2px 0; }
+.vaultproof-reason { font-size: 0.9em; }
+.vaultproof-context { background: var(--background-secondary, #222); padding: 4px 6px; border-radius: 4px; font-size: 0.8em; white-space: pre-wrap; }
+.vaultproof-action { font-size: 0.85em; opacity: 0.85; margin-top: 4px; }

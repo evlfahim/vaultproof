@@ -1,0 +1,8 @@
+{
+  "id": "vaultproof",
+  "name": "VaultProof",
+  "version": "0.1.0",
+  "description": "Local-first vault tidy-up: graph noise, stale links and unreviewed notes into a one-click queue with proof.",
+  "author": "VaultProof",
+  "isDesktopOnly": true
+}
